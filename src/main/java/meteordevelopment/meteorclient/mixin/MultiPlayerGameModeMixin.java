@@ -14,6 +14,7 @@ import meteordevelopment.meteorclient.events.entity.player.*;
 import meteordevelopment.meteorclient.mixininterface.IMultiPlayerGameMode;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.player.BreakDelay;
+import meteordevelopment.meteorclient.systems.modules.player.InventoryLoadout;
 import meteordevelopment.meteorclient.systems.modules.player.SpeedMine;
 import meteordevelopment.meteorclient.utils.world.BlockUtils;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -64,6 +65,12 @@ public abstract class MultiPlayerGameModeMixin implements IMultiPlayerGameMode {
 
     @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
     private void onHandleInventoryMouseClick(int containerId, int slotNum, int buttonNum, ContainerInput containerInput, Player player, CallbackInfo ci) {
+        InventoryLoadout loadout = Modules.get().get(InventoryLoadout.class);
+        if (loadout != null && loadout.handleClick(containerId, slotNum, buttonNum, containerInput)) {
+            ci.cancel();
+            return;
+        }
+
         if (containerInput == ContainerInput.THROW && slotNum >= 0 && slotNum < player.containerMenu.slots.size()) {
             if (MeteorClient.EVENT_BUS.post(DropItemsEvent.get(player.containerMenu.slots.get(slotNum).getItem())).isCancelled())
                 ci.cancel();

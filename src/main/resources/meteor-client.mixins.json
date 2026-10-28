@@ -43,7 +43,6 @@
     "BundleItemMixin",
     "BundleMouseActionsMixin",
     "CameraMixin",
-    "CapeLayerMixin",
     "ChatComponentAccessor",
     "ChatComponentMixin",
     "ChatHudInteractableMixin",
@@ -201,7 +200,6 @@
     "VulkanCommandEncoderMixin",
     "VulkanDeviceMixin",
     "WebBlockMixin",
-    "WingsLayerMixin",
     "WorldBorderMixin"
   ],
   "injectors": {

@@ -456,6 +456,7 @@ public class Modules extends System<Modules> {
         add(new FastUse());
         add(new GhostHand());
         add(new InstantRebreak());
+        add(new InventoryLoadout());
         add(new LiquidInteract());
         add(new MiddleClickExtra());
         add(new Multitask());
@@ -582,7 +583,8 @@ public class Modules extends System<Modules> {
         add(new BetterBeacons());
         add(new BetterChat());
         add(new BookBot());
-        add(new DiscordPresence());
+        add(new DialBot());
+        add(new DialIndexer());
         add(new InventoryTweaks());
         add(new MessageAura());
         add(new Notebot());

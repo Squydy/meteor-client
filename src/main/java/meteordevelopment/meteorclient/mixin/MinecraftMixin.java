@@ -30,7 +30,6 @@ import meteordevelopment.meteorclient.systems.modules.world.HighwayBuilder;
 import meteordevelopment.meteorclient.utils.Utils;
 import meteordevelopment.meteorclient.utils.misc.CPSUtils;
 import meteordevelopment.meteorclient.utils.misc.MeteorStarscript;
-import meteordevelopment.meteorclient.utils.network.OnlinePlayers;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
@@ -113,8 +112,6 @@ public abstract class MinecraftMixin implements IMinecraft {
 
     @Inject(at = @At("HEAD"), method = "tick")
     private void onPreTick(CallbackInfo ci) {
-        OnlinePlayers.update();
-
         startUseItemCalled = false;
 
         Profiler.get().push(MeteorClient.MOD_ID + "_pre_update");
