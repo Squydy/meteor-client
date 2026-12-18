@@ -9,6 +9,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.entity.player.InteractBlockEvent;
+import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
+import meteordevelopment.meteorclient.events.meteor.MouseScrollEvent;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.gui.GuiTheme;
 import meteordevelopment.meteorclient.gui.GuiThemes;
@@ -21,7 +23,9 @@ import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
+import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.orbit.EventHandler;
+import meteordevelopment.orbit.EventPriority;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -64,21 +68,17 @@ public class DialIndexer extends Module {
         .build()
     );
 
-    @SuppressWarnings("unused")
     private final Setting<Keybind> nextFileBind = sgGeneral.add(new KeybindSetting.Builder()
         .name("next-file-bind")
-        .description("Hotkey to load the next JSON file in the dials folder.")
+        .description("Hotkey to load the next JSON file in the dials folder. Works while the module is disabled. Scroll can be combined with Shift, Ctrl, Alt, or Super.")
         .defaultValue(Keybind.none())
-        .action(() -> cycleFile(1))
         .build()
     );
 
-    @SuppressWarnings("unused")
     private final Setting<Keybind> previousFileBind = sgGeneral.add(new KeybindSetting.Builder()
         .name("previous-file-bind")
-        .description("Hotkey to load the previous JSON file in the dials folder.")
+        .description("Hotkey to load the previous JSON file in the dials folder. Works while the module is disabled. Scroll can be combined with Shift, Ctrl, Alt, or Super.")
         .defaultValue(Keybind.none())
-        .action(() -> cycleFile(-1))
         .build()
     );
 
@@ -174,6 +174,31 @@ public class DialIndexer extends Module {
         if (data != null) saveData();
         clearPending();
         wasSneaking = false;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    private void onKey(KeyInputEvent event) {
+        if (event.action != KeyAction.Press || mc.gui.screen() != null) return;
+
+        if (nextFileBind.get().matches(event.input)) cycleFile(1);
+        else if (previousFileBind.get().matches(event.input)) cycleFile(-1);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    private void onScroll(MouseScrollEvent event) {
+        if (event.value == 0 || mc.gui.screen() != null) return;
+
+        // A scroll chord (Shift+Scroll, Ctrl+Scroll, ...) wins over a plain scroll bind.
+        if (consumeFileScroll(nextFileBind.get(), event, true) || consumeFileScroll(previousFileBind.get(), event, true)) return;
+        consumeFileScroll(nextFileBind.get(), event, false);
+        if (!event.isCancelled()) consumeFileScroll(previousFileBind.get(), event, false);
+    }
+
+    private boolean consumeFileScroll(Keybind bind, MouseScrollEvent event, boolean chordsOnly) {
+        if (!bind.isScroll() || bind.hasMods() != chordsOnly || !bind.matchesScroll(event.value)) return false;
+        cycleFile(bind == nextFileBind.get() ? 1 : -1);
+        event.cancel();
+        return true;
     }
 
     @EventHandler

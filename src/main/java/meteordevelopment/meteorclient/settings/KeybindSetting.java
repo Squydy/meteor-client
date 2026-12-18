@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseClickEvent;
+import meteordevelopment.meteorclient.events.meteor.MouseScrollEvent;
 import meteordevelopment.meteorclient.gui.widgets.WKeybind;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
@@ -43,6 +44,13 @@ public class KeybindSetting extends Setting<Keybind> {
             event.cancel();
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    private void onScrollBinding(MouseScrollEvent event) {
+        if (widget == null || event.value == 0) return;
+        int button = event.value > 0 ? Keybind.SCROLL_UP : Keybind.SCROLL_DOWN;
+        if (widget.onAction(false, button, Keybind.getHeldModifiers())) event.cancel();
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     private void onKey(KeyInputEvent event) {
         if (event.action == KeyAction.Release && get().matches(event.input) && (module == null || module.isActive()) && action != null) {
@@ -53,6 +61,14 @@ public class KeybindSetting extends Setting<Keybind> {
     @EventHandler(priority = EventPriority.HIGH)
     private void onMouseClick(MouseClickEvent event) {
         if (event.action == KeyAction.Release && get().matches(event.input) && (module == null || module.isActive()) && action != null) {
+            action.run();
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    private void onScroll(MouseScrollEvent event) {
+        if (event.value == 0) return;
+        if (get().matchesScroll(event.value) && (module == null || module.isActive()) && action != null) {
             action.run();
         }
     }

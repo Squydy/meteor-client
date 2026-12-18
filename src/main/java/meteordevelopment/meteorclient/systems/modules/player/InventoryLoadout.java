@@ -23,6 +23,7 @@ import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.meteorclient.utils.network.MeteorExecutor;
 import meteordevelopment.meteorclient.utils.player.InvUtils;
 import meteordevelopment.meteorclient.utils.player.SlotUtils;
+import meteordevelopment.meteorclient.utils.render.DisplayItemUtils;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -130,6 +131,8 @@ public class InventoryLoadout extends Module {
     private final ItemStack[] loadout = new ItemStack[36];
     private boolean hasLoadout;
     private boolean filling;
+    /** True when loadout stacks were created before item components were bound. */
+    private boolean rematerializeLoadout;
 
     public InventoryLoadout() {
         super(Categories.Player, "inventory-loadout", "Saves an inventory layout and only allows matching items into those slots.");
@@ -175,12 +178,14 @@ public class InventoryLoadout extends Module {
         }
 
         hasLoadout = true;
+        rematerializeLoadout = false;
         info("Saved loadout (%s slots).", getInfoString());
     }
 
     public void clearLoadout() {
         Arrays.fill(loadout, ItemStack.EMPTY);
         hasLoadout = false;
+        rematerializeLoadout = false;
         info("Cleared loadout.");
     }
 
@@ -240,6 +245,7 @@ public class InventoryLoadout extends Module {
 
     public void fill(AbstractContainerMenu handler) {
         if (!hasLoadout || filling) return;
+        ensureLoadoutMaterialized();
 
         MeteorExecutor.execute(() -> {
             filling = true;
@@ -255,6 +261,8 @@ public class InventoryLoadout extends Module {
      * @param sourceSlotId specific container slot to pull from, or -1 for every container slot
      */
     private void fillLoadout(AbstractContainerMenu handler, int sourceSlotId) {
+        ensureLoadoutMaterialized();
+
         int containerEnd = getContainerEnd(handler);
         if (containerEnd <= 0) return;
 
@@ -343,6 +351,7 @@ public class InventoryLoadout extends Module {
         if (!isActive() || !hasLoadout || filling) return false;
         if (mc.player == null || mc.player.containerMenu.containerId != containerId) return false;
         if (slotId < 0) return false;
+        ensureLoadoutMaterialized();
 
         AbstractContainerMenu handler = mc.player.containerMenu;
         if (isDisabledScreen(handler) || slotId >= handler.slots.size()) return false;
@@ -412,6 +421,25 @@ public class InventoryLoadout extends Module {
         return ItemStack.isSameItem(saved, other);
     }
 
+    /**
+     * Config loads during client init, before item components are bound.
+     * Display stacks are used until a world is available, then replaced with real stacks.
+     */
+    @SuppressWarnings("deprecation") // Item#builtInRegistryHolder
+    private void ensureLoadoutMaterialized() {
+        if (!rematerializeLoadout) return;
+
+        for (int i = 0; i < loadout.length; i++) {
+            ItemStack stack = loadout[i];
+            if (stack.isEmpty()) continue;
+            if (!stack.getItem().builtInRegistryHolder().areComponentsBound()) return;
+
+            loadout[i] = new ItemStack(stack.getItem(), stack.getCount());
+        }
+
+        rematerializeLoadout = false;
+    }
+
     @Override
     public CompoundTag toTag() {
         CompoundTag tag = super.toTag();
@@ -437,6 +465,7 @@ public class InventoryLoadout extends Module {
     public Module fromTag(CompoundTag tag) {
         Arrays.fill(loadout, ItemStack.EMPTY);
         hasLoadout = tag.getBooleanOr("hasLoadout", false);
+        rematerializeLoadout = false;
 
         for (Tag element : tag.getListOrEmpty("loadout")) {
             if (!(element instanceof CompoundTag slotTag)) continue;
@@ -451,8 +480,10 @@ public class InventoryLoadout extends Module {
             if (item == Items.AIR) continue;
 
             int count = Math.max(1, slotTag.getIntOr("count", 1));
-            loadout[slot] = new ItemStack(item, count);
+            // ItemStack(Item) requires bound components; use display stacks during early load
+            loadout[slot] = DisplayItemUtils.toStack(item, count);
             hasLoadout = true;
+            rematerializeLoadout = true;
         }
 
         return super.fromTag(tag);

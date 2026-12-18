@@ -58,7 +58,10 @@ public class Macro implements ISerializable<Macro> {
 
     public boolean onAction(boolean isKey, int value, int modifiers) {
         if (!keybind.get().matches(isKey, value, modifiers) || mc.gui.screen() != null) return false;
-        return onAction();
+        // Run after the key event finishes. Loading a profile from a macro reloads systems and
+        // would otherwise modify the event bus while it is still dispatching this key.
+        mc.execute(this::onAction);
+        return true;
     }
 
     public boolean onAction() {
