@@ -8,8 +8,10 @@ package meteordevelopment.meteorclient.systems.macros;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseClickEvent;
+import meteordevelopment.meteorclient.events.meteor.MouseScrollEvent;
 import meteordevelopment.meteorclient.systems.System;
 import meteordevelopment.meteorclient.systems.Systems;
+import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.NbtUtils;
 import meteordevelopment.meteorclient.utils.misc.input.KeyAction;
 import meteordevelopment.orbit.EventHandler;
@@ -72,6 +74,17 @@ public class Macros extends System<Macros> implements Iterable<Macro> {
 
         for (Macro macro : macros) {
             if (macro.onAction(false, event.button(), 0)) return;
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    private void onScroll(MouseScrollEvent event) {
+        if (event.value == 0) return;
+
+        int button = event.value > 0 ? Keybind.SCROLL_UP : Keybind.SCROLL_DOWN;
+        int modifiers = Keybind.getHeldModifiers();
+        for (Macro macro : macros) {
+            if (macro.onAction(false, button, modifiers)) return;
         }
     }
 

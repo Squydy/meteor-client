@@ -10,12 +10,18 @@ import baritone.command.defaults.ComeCommand;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.render.Freecam;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 import static meteordevelopment.meteorclient.MeteorClient.mc;
 
+/**
+ * Meteor's Baritone fork keeps {@code ComeCommand} unobfuscated. Other Baritone
+ * jars do not, and a required mixin config fails startup when the target is missing.
+ */
+@Pseudo
 @Mixin(ComeCommand.class)
 public abstract class ComeCommandMixin {
     @ModifyArgs(method = "execute", at = @At(value = "INVOKE", target = "Lbaritone/api/process/ICustomGoalProcess;setGoalAndPath(Lbaritone/api/pathing/goals/Goal;)V"), remap = false)

@@ -6,6 +6,7 @@
 package meteordevelopment.meteorclient.gui;
 
 import meteordevelopment.meteorclient.gui.renderer.packer.GuiTexture;
+import meteordevelopment.meteorclient.gui.screens.DialBotFilesScreen;
 import meteordevelopment.meteorclient.gui.screens.ModuleScreen;
 import meteordevelopment.meteorclient.gui.screens.ModulesScreen;
 import meteordevelopment.meteorclient.gui.screens.NotebotSongsScreen;
@@ -24,6 +25,9 @@ import meteordevelopment.meteorclient.renderer.text.TextRenderer;
 import meteordevelopment.meteorclient.settings.Settings;
 import meteordevelopment.meteorclient.systems.accounts.Account;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.systems.modules.Modules;
+import meteordevelopment.meteorclient.systems.modules.misc.DialBot;
+import meteordevelopment.meteorclient.systems.modules.misc.DialIndexer;
 import meteordevelopment.meteorclient.utils.misc.ISerializable;
 import meteordevelopment.meteorclient.utils.misc.Keybind;
 import meteordevelopment.meteorclient.utils.misc.Names;
@@ -273,6 +277,14 @@ public abstract class GuiTheme implements ISerializable<GuiTheme> {
 
     public NotebotSongsScreen notebotSongs() {
         return new NotebotSongsScreen(this);
+    }
+
+    public DialBotFilesScreen dialBotFiles() {
+        return new DialBotFilesScreen(this, "DialBot Files", file -> Modules.get().get(DialBot.class).setInputFile(file));
+    }
+
+    public DialBotFilesScreen dialIndexerFiles() {
+        return new DialBotFilesScreen(this, "Dial Indexer Files", file -> Modules.get().get(DialIndexer.class).setOutputFile(file));
     }
 
     public WidgetScreen proxiesScreen() {

@@ -19,6 +19,7 @@ import meteordevelopment.meteorclient.events.meteor.ActiveModulesChangedEvent;
 import meteordevelopment.meteorclient.events.meteor.KeyInputEvent;
 import meteordevelopment.meteorclient.events.meteor.ModuleBindChangedEvent;
 import meteordevelopment.meteorclient.events.meteor.MouseClickEvent;
+import meteordevelopment.meteorclient.events.meteor.MouseScrollEvent;
 import meteordevelopment.meteorclient.pathing.BaritoneUtils;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.settings.SettingGroup;
@@ -245,6 +246,13 @@ public class Modules extends System<Modules> {
         if (event.action == KeyAction.Release && onBinding(false, event.button(), 0)) event.cancel();
     }
 
+    @EventHandler(priority = EventPriority.HIGHEST)
+    private void onScrollBinding(MouseScrollEvent event) {
+        if (!isBinding()) return;
+        int button = event.value > 0 ? Keybind.SCROLL_UP : Keybind.SCROLL_DOWN;
+        if (onBinding(false, button, Keybind.getHeldModifiers())) event.cancel();
+    }
+
     private boolean onBinding(boolean isKey, int value, int modifiers) {
         if (!isBinding()) return false;
 
@@ -279,6 +287,12 @@ public class Modules extends System<Modules> {
     private void onMouseClick(MouseClickEvent event) {
         if (event.action == KeyAction.Repeat) return;
         onAction(false, event.button(), 0, event.action == KeyAction.Press);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    private void onScroll(MouseScrollEvent event) {
+        if (event.value == 0) return;
+        onAction(false, event.value > 0 ? Keybind.SCROLL_UP : Keybind.SCROLL_DOWN, Keybind.getHeldModifiers(), true);
     }
 
     private void onAction(boolean isKey, int value, int modifiers, boolean isPress) {
@@ -463,6 +477,7 @@ public class Modules extends System<Modules> {
         add(new FastUse());
         add(new GhostHand());
         add(new InstantRebreak());
+        add(new InventoryLoadout());
         add(new LiquidInteract());
         add(new MiddleClickExtra());
         add(new Multitask());
@@ -589,7 +604,8 @@ public class Modules extends System<Modules> {
         add(new BetterBeacons());
         add(new BetterChat());
         add(new BookBot());
-        add(new DiscordPresence());
+        add(new DialBot());
+        add(new DialIndexer());
         add(new InventoryTweaks());
         add(new MessageAura());
         add(new Notebot());

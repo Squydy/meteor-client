@@ -8,6 +8,7 @@ package meteordevelopment.meteorclient.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.systems.modules.misc.InventoryTweaks;
+import meteordevelopment.meteorclient.systems.modules.player.InventoryLoadout;
 import meteordevelopment.meteorclient.systems.modules.render.BetterTooltips;
 import meteordevelopment.meteorclient.systems.modules.render.ItemHighlight;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -68,19 +69,33 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Inject(method = "init", at = @At("TAIL"))
     private void onInit(CallbackInfo ci) {
         InventoryTweaks invTweaks = Modules.get().get(InventoryTweaks.class);
+        int buttonX = leftPos;
 
         if (invTweaks.isActive() && invTweaks.showButtons() && invTweaks.canSteal(getMenu())) {
             addRenderableWidget(
                 new Button.Builder(Component.literal("Steal"), _ -> invTweaks.steal(getMenu()))
-                    .pos(leftPos, topPos - 22)
+                    .pos(buttonX, topPos - 22)
                     .size(40, 20)
                     .build()
             );
+            buttonX += 42;
 
             addRenderableWidget(
                 new Button.Builder(Component.literal("Dump"), _ -> invTweaks.dump(getMenu()))
-                    .pos(leftPos + 42, topPos - 22)
+                    .pos(buttonX, topPos - 22)
                     .size(40, 20)
+                    .build()
+            );
+            buttonX += 42;
+        }
+
+        InventoryLoadout loadout = Modules.get().get(InventoryLoadout.class);
+        if (loadout.showButtons() && loadout.canFill(getMenu())) {
+            int fillX = buttonX;
+            addRenderableWidget(
+                new Button.Builder(Component.literal("Loadout"), _ -> loadout.fill(getMenu()))
+                    .pos(fillX, topPos - 22)
+                    .size(50, 20)
                     .build()
             );
         }
